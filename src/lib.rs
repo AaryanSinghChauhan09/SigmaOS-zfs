@@ -1,62 +1,67 @@
-// SPDX-License-Identifier: Apache-2.0
-//! SigmaOS-zfs — SigmaOS zfs component inspired by Linux Mint / Omarchy / Arch Linux.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! sigmaos-zfs — SigmaOS ZFS dataset and snapshot manager.
 //!
-//! CLI-style tool: subcommand dispatch with fail-fast unknown-command handling.
-//! Principles: single responsibility, fail-fast, defensive programming,
-//! component isolation, stable API, deterministic tests.
-#![forbid(unsafe_code)]
+//! High-level wrapper around `zfs`/`zpool` with SigmaOS-native commands
+//! for datasets, snapshots, and rollback — inspired by the ZFS
+//! workflow on Arch (zfs-utils / zfs-dkms).
+//!
+//! Exit statuses: 0 success, 1 failure, 2 usage error.
 
-use std::fmt;
-/// Errors for `ToolError` operations. Fail-fast: invalid input is rejected.
+/// A parsed `zfs list` row.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ToolError {
-    /// Tool name must not be empty
-    EmptyName,
-    /// Unrecognized subcommand
-    UnknownCommand(String),
-    /// Subcommand requires arguments
-    MissingArgs(String),
+pub struct Dataset {
+    pub name: String,
+    pub used: String,
+    pub avail: String,
+    pub refer: String,
+    pub mountpoint: String,
 }
 
-impl fmt::Display for ToolError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::EmptyName => write!(f, "tool name must not be empty"),
-            Self::UnknownCommand(x) => write!(f, "unrecognized subcommand: {x}"),
-            Self::MissingArgs(x) => write!(f, "subcommand requires arguments: {x}"),
-        }
+/// A parsed snapshot name (`dataset@snapshot`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Snapshot {
+    pub dataset: String,
+    pub name: String,
+}
+
+impl Snapshot {
+    /// Full `dataset@name` identifier.
+    pub fn full(&self) -> String {
+        format!("{}@{}", self.dataset, self.name)
     }
 }
 
-impl std::error::Error for ToolError {}
-
-/// A command-line tool with a small fixed subcommand set.
-#[derive(Debug)]
-pub struct Tool {
-    name: String,
+/// Validate a dataset name: `pool`, `pool/dataset`, optionally with
+/// nested components; no `@`, no leading/trailing/double slashes.
+pub fn valid_dataset_name(name: &str) -> bool {
+    if name.is_empty() || name.starts_with('/') || name.ends_with('/') {
+        return false;
+    }
+    if name.contains('@') || name.contains("..") {
+        return false;
+    }
+    name.split('/').all(|c| {
+        !c.is_empty()
+            && c.chars()
+                .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | '.' | ':'))
+    })
 }
 
-impl Tool {
-    /// Create the tool; fails fast on empty name.
-    pub fn new(name: impl Into<String>) -> Result<Self, ToolError> {
-        let name = name.into();
-        if name.trim().is_empty() { return Err(ToolError::EmptyName); }
-        Ok(Self { name })
+/// Split `dataset@snapshot` into parts. Returns None without `@`.
+pub fn parse_snapshot(snap: &str) -> Option<Snapshot> {
+    let (dataset, name) = snap.split_once('@')?;
+    if dataset.is_empty() || name.is_empty() {
+        return None;
     }
+    Some(Snapshot {
+        dataset: dataset.to_string(),
+        name: name.to_string(),
+    })
+}
 
-    /// Tool name.
-    pub fn name(&self) -> &str { &self.name }
-
-    /// Dispatch a subcommand. Supported: `status`, `version`, `help`.
-    /// Commands needing args that get none fail fast.
-    pub fn run(&self, args: &[&str]) -> Result<String, ToolError> {
-        match args.first().copied().unwrap_or("help") {
-            "status" => Ok(format!("{}: ready", self.name)),
-            "version" => Ok(format!("{}: 0.1.0", self.name)),
-            "help" => Ok(format!("{}: commands: status, version, help", self.name)),
-            other => Err(ToolError::UnknownCommand(other.to_string())),
-        }
-    }
+/// Generate a timestamped snapshot name: `sigmaos-YYYYMMDD-HHMMSS`.
+pub fn snapshot_name(now: &str) -> String {
+    format!("sigmaos-{now}")
 }
 
 #[cfg(test)]
@@ -64,45 +69,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn status_and_version() {
-        let t = Tool::new("demo").unwrap();
-        assert_eq!(t.run(&["status"]).unwrap(), "demo: ready");
-        assert!(t.run(&["version"]).unwrap().contains("0.1.0"));
+    fn dataset_name_validation() {
+        assert!(valid_dataset_name("tank"));
+        assert!(valid_dataset_name("tank/home/user"));
+        assert!(valid_dataset_name("tank/data-2024_v2.1"));
+        assert!(!valid_dataset_name(""));
+        assert!(!valid_dataset_name("/tank"));
+        assert!(!valid_dataset_name("tank/"));
+        assert!(!valid_dataset_name("tank//home"));
+        assert!(!valid_dataset_name("tank@snap"));
+        assert!(!valid_dataset_name("tank/../etc"));
+        assert!(!valid_dataset_name("tank/home dir"));
     }
 
     #[test]
-    fn no_args_shows_help() {
-        let t = Tool::new("demo").unwrap();
-        assert!(t.run(&[]).unwrap().contains("commands"));
+    fn snapshot_parse_roundtrip() {
+        let s = parse_snapshot("tank/home@sigmaos-20240101").unwrap();
+        assert_eq!(s.dataset, "tank/home");
+        assert_eq!(s.name, "sigmaos-20240101");
+        assert_eq!(s.full(), "tank/home@sigmaos-20240101");
+        assert!(parse_snapshot("tank/home").is_none());
+        assert!(parse_snapshot("@snap").is_none());
+        assert!(parse_snapshot("tank@").is_none());
     }
 
     #[test]
-    fn unknown_command_fails() {
-        let t = Tool::new("demo").unwrap();
-        assert!(matches!(t.run(&["bogus"]), Err(ToolError::UnknownCommand(_))));
-    }
-
-    #[test]
-    fn empty_name_fails() {
-        assert!(Tool::new(" ").is_err());
-    }
-
-}
-
-/// Backwards-compatible component handle (kept for existing callers/tests).
-#[derive(Debug, Default)]
-pub struct Component {
-    name: &'static str,
-}
-
-impl Component {
-    /// Create the component handle.
-    pub fn new() -> Self {
-        Self { name: "SigmaOS Component" }
-    }
-
-    /// Component label.
-    pub fn name(&self) -> &'static str {
-        self.name
+    fn snapshot_name_format() {
+        assert_eq!(snapshot_name("20240101-120000"), "sigmaos-20240101-120000");
     }
 }

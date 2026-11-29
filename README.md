@@ -1,16 +1,49 @@
 # SigmaOS-zfs
 
-No GitHub description is set; component scope remains unclassified.
+ZFS dataset and snapshot manager for SigmaOS — a Rust CLI wrapping
+`zfs`/`zpool` with SigmaOS-native commands for datasets, snapshots,
+and rollback.
 
 - **Category:** Filesystems
 - **Engine:** filesystem
 - **Language:** Rust
+
+## Commands
+
+```sh
+sigmaos-zfs list                     List datasets (name/used/avail/refer/mountpoint)
+sigmaos-zfs create <dataset>         Create a dataset
+sigmaos-zfs destroy <dataset> [-r]   Destroy a dataset (-r recursive)
+sigmaos-zfs snap <dataset> [name]    Create a snapshot (default: sigmaos-<timestamp>)
+sigmaos-zfs snaps <dataset>          List snapshots of a dataset
+sigmaos-zfs rollback <ds@snap>       Roll back a dataset to a snapshot
+sigmaos-zfs destroy-snap <ds@snap>   Destroy a snapshot
+sigmaos-zfs pools                    List ZFS pools
+sigmaos-zfs status                   Show pool status
+```
+
+## Behavior
+
+- Dataset names are validated (`pool/dataset` components, no `@`,
+  no `..`, no empty segments) before touching `zfs`.
+- Snapshots default to `sigmaos-YYYYMMDD-HHMMSS` names.
+- Requires `zfs-utils` on the system; exits `1` with install hint when
+  `zfs` is absent, `2` on usage errors.
 
 ## Build & Test
 
 ```sh
 cargo build
 cargo test
+cargo clippy -- -D warnings
+cargo fmt --check
 ```
 
 Part of the SigmaOS multi-repository component ecosystem.
+
+## See Also
+
+- [[SigmaOS-zfs-progs]] - Low-level zpool/zfs wrapper
+- [[SigmaOS-zfs-snapshots]] - Snapshot scheduling
+- [[SigmaOS-btrfs-subvols]] - Btrfs subvolume manager
+- [[SigmaOS-filesystem-manager]] - Filesystem management

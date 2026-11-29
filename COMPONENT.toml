@@ -1,16 +1,22 @@
 [component]
-name = "SigmaOS-zfs"
-tier = 2
-stability = "beta"
-language = "rust"
-description = "No GitHub description is set; component scope remains unclassified."
-upstream = []
+name = "sigmaos-zfs"
+kind = "cli_tool"
+version = "0.1.0"
+format = "rust"
+id = "sigmaos-zfs"
+license = "GPL-3.0-or-later"
+description = "ZFS dataset and snapshot manager — SigmaOS-native wrapper around zfs/zpool for datasets, snapshots, and rollback."
+
+[component.metadata]
+category = "sigmaos"
+branch = "main"
+docs = "github-wiki"
 
 [contract]
-provides = ["component"]
+provides = ["zfs_manager"]
 depends_on = []
 
 [maturity]
-status = "Implemented"
-test_evidence = "Compiles and passes AAA unit tests"
-next_milestone = "Hardware and runtime integration"
+status = "Stable"
+test_evidence = "cargo test --offline"
+next_milestone = "send/recv replication helpers"
