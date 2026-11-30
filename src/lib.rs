@@ -97,4 +97,42 @@ mod tests {
     fn snapshot_name_format() {
         assert_eq!(snapshot_name("20240101-120000"), "sigmaos-20240101-120000");
     }
+
+    #[test]
+    fn dataset_allows_colon_and_dot_chars() {
+        // Arrange / Act / Assert
+        assert!(valid_dataset_name("tank/v1.2:data"));
+        assert!(valid_dataset_name("tank/a-b_c.d"));
+    }
+
+    #[test]
+    fn dataset_rejects_leading_trailing_slash() {
+        // Arrange / Act / Assert
+        assert!(!valid_dataset_name("/tank"));
+        assert!(!valid_dataset_name("tank/"));
+    }
+
+    #[test]
+    fn snapshot_full_roundtrip_consistency() {
+        // Arrange
+        let s = parse_snapshot("tank/data@snap1").unwrap();
+        // Act / Assert
+        assert_eq!(s.full(), "tank/data@snap1");
+        assert_eq!(parse_snapshot(&s.full()).unwrap(), s);
+    }
+
+    #[test]
+    fn dataset_struct_fields_preserved() {
+        // Arrange
+        let d = Dataset {
+            name: "tank".into(),
+            used: "1G".into(),
+            avail: "9G".into(),
+            refer: "-".into(),
+            mountpoint: "/tank".into(),
+        };
+        // Act / Assert
+        assert_eq!(d.name, "tank");
+        assert_eq!(d.mountpoint, "/tank");
+    }
 }
