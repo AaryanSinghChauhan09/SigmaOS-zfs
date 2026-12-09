@@ -11,13 +11,13 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust crate — 2 source file(s), ~433 LOC
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs: refresh agent status with Debian inspiration (15 minutes ago)
-- **Working tree:** 1 uncommitted change(s)
+- **Last commit:** docs: refresh AI-AGENT-STATUS.md (generated status, connections, agent rules) (84 seconds ago)
+- **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-zfs.git
-- **Unpushed commits:** 0
+- **Unpushed commits:** 1
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** zfs_manager
