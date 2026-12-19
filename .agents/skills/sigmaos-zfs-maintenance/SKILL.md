@@ -1,6 +1,6 @@
 ---
 name: sigmaos-zfs-maintenance
-description: Maintain SigmaOS-zfs (sigmaos): ZFS dataset and snapshot manager — SigmaOS-native wrapper around zfs/zpool for datasets, snapshots, and rollback.
+description: "Maintain SigmaOS-zfs (sigmaos): ZFS dataset and snapshot manager — SigmaOS-native wrapper around zfs/zpool for datasets, snapshots, and rollback."
 ---
 
 # SigmaOS-zfs Maintenance & Parity Skill
