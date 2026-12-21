@@ -4,7 +4,7 @@ ZFS dataset and snapshot manager — SigmaOS-native wrapper around zfs/zpool for
 
 ## Overview
 
-`SigmaOS-zfs` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-zfs` — ZFS dataset and snapshot manager — SigmaOS-native wrapper around zfs/zpool for datasets, snapshots, and rollback. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
