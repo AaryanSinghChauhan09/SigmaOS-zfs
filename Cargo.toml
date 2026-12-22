@@ -3,7 +3,7 @@ name = "sigmaos_zfs"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS zfs component"
+description = "ZFS dataset and snapshot manager — SigmaOS-native wrapper around zfs/zpool for datasets, snapshots, and rollback."
 
 [dependencies]
 
