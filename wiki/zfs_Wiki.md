@@ -4,7 +4,7 @@ ZFS dataset and snapshot manager — SigmaOS-native wrapper around zfs/zpool for
 
 ## Component contract
 
-- **Provides:** zfs_manager
+- **Provides:** `zfs_manager`
 - **Maturity:** Stable
 
 ## Engineering principles
