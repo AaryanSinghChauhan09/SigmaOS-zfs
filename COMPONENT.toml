@@ -1,5 +1,5 @@
 [component]
-name = "sigmaos-zfs"
+name = "SigmaOS-zfs"
 kind = "cli_tool"
 version = "0.1.0"
 format = "rust"
