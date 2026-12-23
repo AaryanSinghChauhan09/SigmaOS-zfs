@@ -41,6 +41,12 @@ cargo fmt --check
 
 Part of the SigmaOS multi-repository component ecosystem.
 
+## What's next
+
+- Declared next milestone: send/recv replication helpers
+- Regression-watch: keep parity audits green, respond to fleet issues, and document behavior changes in `wiki/`.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS-zfs-progs](https://github.com/AaryanSinghChauhan09/SigmaOS-zfs-progs) - Low-level zpool/zfs wrapper
