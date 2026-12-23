@@ -4,6 +4,7 @@ kind = "cli_tool"
 version = "0.1.0"
 format = "rust"
 id = "sigmaos-zfs"
+language = "rust"
 license = "GPL-3.0-or-later"
 description = "ZFS dataset and snapshot manager — SigmaOS-native wrapper around zfs/zpool for datasets, snapshots, and rollback."
 
