@@ -1,6 +1,7 @@
 ## SigmaOS-zfs
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-zfs — Development Plan
 - [zfs_Wiki](zfs_Wiki.md) — SigmaOS-zfs Component Wiki
 
 ## Fleet
